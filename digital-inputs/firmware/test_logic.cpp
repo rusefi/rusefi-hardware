@@ -1240,8 +1240,12 @@ typedef void (*CanRequestSender) (int testLineIndex, bool value);
 
 static int getCycleDurationMs() {
 extern int boardId;
-    if (boardId == STATIC_BOARD_ID_UAEFU121_SBC) {
-        // real relay needs some time to click
+    if (boardId == STATIC_BOARD_ID_UAEFU121_SBC
+     || boardId == STATIC_BOARD_ID_GPEC2
+     || boardId == STATIC_BOARD_ID_GPEC2A
+     ) {
+        // GPEC2A serial outputs are serviced asynchronously; allow driver settling.
+        // Real relay contacts also need time to move.
         return 100;
     }
 
