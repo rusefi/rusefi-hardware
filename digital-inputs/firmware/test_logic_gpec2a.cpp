@@ -7,9 +7,10 @@
  *
  * outputNames must stay in the same order as the ECU's OUTPUTS[] in
  * rusefi-gpec2a firmware/hardware/board_hw_test.cpp
- * The ECU reports three outputs, all low side, and a DC count of 0. Ordinal i
- * is checked on stim test pad i, so the harness wires injectors 1..3 to pads 1..3.
+ * Dedicated fixture: nine low-side outputs on STIM1..9, purge high-side
+ * on STIM10. Direct ordinal mapping; no harness-specific output map.
  */
+
 BoardConfig makeGpec2aBoardConfig() {
 	return {
 		.boardName = "gpec2a",
@@ -65,9 +66,16 @@ BoardConfig makeGpec2aBoardConfig() {
  "C2-8 Injector 1",
  "C2-9 Injector 2",
  "C2-10 Injector 3",
+ "C2-11 Injector 4",
+ "C1-79 A/C relay",
+ "C1-80 ASD relay",
+ "C1-81 Starter relay",
+ "C2-51 Coil 1",
+ "C2-50 Coil 2",
+ "C1-94 Purge (high side)",
 		},
 		.wboUnitsCount = 0,
-		// no DC output is offered, so the DC polarity hack never applies
+		// Generic ECU metadata offers one DC bridge; wire and qualify it separately.
 		.dcHackValue = 0,
 		.highSideStartingIndex = 0, .wboStartIndex = 0,
 	};
