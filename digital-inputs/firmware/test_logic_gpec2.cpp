@@ -20,9 +20,11 @@ BoardConfig makeGpec2BoardConfig() {
 		.desiredEngineConfig = -1,
 		.boardIds = { STATIC_BOARD_ID_GPEC2, 0 },
 		.channels = {
-			// The throttle body is not part of the QC harness.
-			{ nullptr, 0, 0, 0 }, // TPS1_1, AN27
-			{ nullptr, 0, 0, 0 }, // TPS1_2, AN25
+			// Official STIM TPS pads. GPEC2 follows the standard divider ranges;
+			// GPEC2A's elevated primary range compensates its different input bias.
+			// These are QC expectations, not ADC calibration or channel remapping.
+			{ "TPS1_1", PULLED_DOWN_RANGE_ANALOG(DOWN_7B, UP_7B, 680'000) }, // AN27, STIM7B
+			{ "TPS1_2", PULLED_DOWN_RANGE_ANALOG(DOWN_9B, UP_9B, 680'000) }, // AN25, STIM9B
 			// PPS reaches the eQADC with no extra divider
 			// (analogInputDividerCoefficient = 1). The GPEC2 input pull network is
 			// not documented, so these ranges assume the usual high-impedance input
