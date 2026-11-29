@@ -7,9 +7,10 @@
  *
  * outputNames must stay in the same order as the ECU's OUTPUTS[] in
  * rusefi-gpec2 firmware/hardware/board_hw_test.cpp
- * The ECU reports six outputs, all low side, and a DC count of 1. Ordinal i
+ * The ECU reports twelve outputs: eleven low sides and one high side, and a DC count of 1. Ordinal i
  * is checked on stim test pad i, so the harness wires injectors 1..6 to pads
- * 1..6. DC 0 is the throttle H-bridge: its two motor terminals (C2-3, C2-4)
+ * 1..6 and C1-78/79/80/81/84 to pads 7..11. C1-94 purge on pad 12
+ * is a high-side output. DC 0 is the throttle H-bridge: its two motor terminals (C2-3, C2-4)
  * go to the last two digital pads, as on every other board with a DC output.
  */
 BoardConfig makeGpec2BoardConfig() {
@@ -49,25 +50,12 @@ BoardConfig makeGpec2BoardConfig() {
 			{ nullptr, 0, 0, 0 }, // AUXL1
 			{ nullptr, 0, 0, 0 }, // AUXL2
 		},
-		// no digital input is part of this QC configuration yet
-		// CKP C2-86/GPIO113 (IRQ7) is wired to the stim; the ECU reports its
-		// primary-trigger edge count in EVENT_COUNTERS msg[0]. CMP C2-85/GPIO115
-		// is connected physically but NOT yet testable (no SIU IRQ, eTPU-A
-		// capture not implemented), so cam1 stays false for now.
-		.eventExpected = {/*crank*/true, false, /*cam1*/false, /*cam2*/false, /*cam3*/false, /*cam4*/false, /*vss*/false},
+		// CKP C2-86 plus cams C2-85/62/63/61; firmware must enable all five.
+		.eventExpected = {/*crank*/true, false, /*cam1*/true, /*cam2*/true, /*cam3*/true, /*cam4*/true, /*vss*/false},
 		.buttonExpected = {false, false, false},
 		.auxDigitalExpected = {false, false, false, false,
 		false, false, false, false},
-		// Injector 1/2 cavities are not identified on the bench yet.
-		// Ordinals 6..9 are the four VVT solenoid outputs, in the same order as
-		// the ECU OUTPUTS[] in rusefi-gpec2 board_hw_test.cpp (vvtPins order:
-		// bank1 intake, bank1 exhaust, bank2 intake, bank2 exhaust). These are
-		// HIGH-SIDE (battery-sourcing) drivers, not low-side sinks: the ECU's
-		// boardGetMetaLowSideOutputsCount() returns 6, so the tester tests
-		// ordinals 6..9 with a pull-DOWN pad (isLowSide=0), expecting the pad to
-		// be driven UP on assertion. highSideStartingIndex = 6 maps ordinal 6->
-		// test pad index 6 (human pad 7), so wire stim pads 7..10 to
-		// C2-23 / C2-22 / C2-94 / C2-95 respectively.
+		// Static ECU list follows the physical harness, without pad remapping.
 		.outputNames = {
  "Injector 1",
  "Injector 2",
@@ -75,16 +63,16 @@ BoardConfig makeGpec2BoardConfig() {
  "C2-11 Injector 4",
  "C2-79 Injector 5",
  "C2-80 Injector 6",
- "VVT1 C2-23 b1 intake",
- "VVT2 C2-22 b1 exhaust",
- "VVT3 C2-94 b2 intake",
- "VVT4 C2-95 b2 exhaust",
+ "C1-78 Fan",
+ "C1-79 A/C",
+ "C1-80 ASD",
+ "C1-81 Starter",
+ "C1-84 Fuel pump",
+ "C1-94 Purge high side",
 		},
 		.wboUnitsCount = 0,
-		// DC validation offset: with 10 outputs (6 low-side + 4 high-side) ahead of the DC test,
-		// the GPEC2 rig needs dcHackValue = 1 (the common value across boards);
-		// 0 failed every DC sub-phase on the bench 2026-11-24.
+		// Retain the previously qualified DC fixture offset; revalidate on this harness.
 		.dcHackValue = 1,
-		.highSideStartingIndex = 6 /* human index 7: VVT1..4 on pads 7..10 */, .wboStartIndex = 0,
+		.highSideStartingIndex = 0, .wboStartIndex = 0,
 	};
 }
