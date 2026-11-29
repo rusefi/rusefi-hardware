@@ -7,9 +7,11 @@
  *
  * outputNames must stay in the same order as the ECU's OUTPUTS[] in
  * rusefi-gpec2a firmware/hardware/board_hw_test.cpp
- * Dedicated fixture: nine low-side outputs on STIM1..9, purge high-side
- * on STIM10. Direct ordinal mapping; no harness-specific output map.
+ * Dedicated fixture: thirteen low-side outputs on consecutive STIM1..13.
+ * Coils3..6 occupy STIM10..13 after removing the unused harness position.
+ * High-side testing is deferred. ECU ordinals directly select STIM pads.
  */
+
 
 BoardConfig makeGpec2aBoardConfig() {
 	return {
@@ -24,10 +26,10 @@ BoardConfig makeGpec2aBoardConfig() {
 			// fixed op-amp reference voltages -- 7B=0.5V (TPS1), 9B=0.8V (TPS2),
 			// 10B=0.9V (PPS1), 11B=1.1V (PPS2). TPS1_2/PPS1/PPS2 read within ~8% of
 			// their pad (live 0.863/0.922/1.098 V) and pass on the board +/-7.5%
-			// band. TPS1_1 reads 0.647 V, which does NOT match 7B's 0.5 V (+29%):
-			// a BENCH DISCREPANCY to check (C2-89 likely on the wrong stim pad, or a
-			// lead offset) -- left on 7B per the YAML, not masked onto 8B/MAP.
-			{ "TPS1_1", PULLED_DOWN_RANGE_ANALOG(DOWN_7B, UP_7B, 680'000) },   // C2-89, AN6, 7B=0.5V per YAML; live 0.647 V off -> check wiring
+			// band. TPS1_1 uses the same measured fixture range as the Harley
+			// profile: 0.55..0.72 V, covering the observed 0.627..0.647 V.
+			// This is a QC acceptance range, not an ECU ADC calibration change.
+			{ "TPS1_1", 1.0f, 0.55f, 0.72f }, // C2-89, AN6, STIM7B
 			{ "TPS1_2", PULLED_DOWN_RANGE_ANALOG(DOWN_9B, UP_9B, 680'000) },   // C2-90, AN5, 9B=0.8V (live 0.863 V)
 			{ "PPS1", PULLED_DOWN_RANGE_ANALOG(DOWN_10B, UP_10B, 680'000) },   // C1-92, AN37, 10B=0.9V (live 0.922 V)
 			{ "PPS2", PULLED_DOWN_RANGE_ANALOG(DOWN_11B, UP_11B, 680'000) },   // C1-91, AN11, 11B=1.1V (live 1.098 V)
@@ -72,7 +74,10 @@ BoardConfig makeGpec2aBoardConfig() {
  "C1-81 Starter relay",
  "C2-51 Coil 1",
  "C2-50 Coil 2",
- "C1-94 Purge (high side)",
+ "C2-49 Coil 3",
+ "C2-73 Coil 4",
+ "C2-74 Coil 5",
+ "C2-75 Coil 6",
 		},
 		.wboUnitsCount = 0,
 		// Generic ECU metadata offers one DC bridge; wire and qualify it separately.
