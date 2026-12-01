@@ -86,7 +86,19 @@ bool isHappyCanTest() {
 		setNormalText();
     }
 
-    return isGoodWbo1 && isGoodWbo2 && isGoodCanPackets && hasReceivedAnalog;
+    // Range checks only run for packets that arrive. Require every configured
+    // channel to have passed this cycle too, including digital BARO in packet 4.
+    bool allAnalogChannelsReceived = true;
+    for (size_t ch = 0; ch < MAX_ANALOG_CHANNELS; ch++) {
+        if (currentBoard->channels[ch].name != nullptr && !rawReported[ch]) {
+            canPacketError(" * MISSING valid analog channel %d (%s) this QC cycle\r\n",
+                (int)ch, currentBoard->channels[ch].name);
+            allAnalogChannelsReceived = false;
+        }
+    }
+
+    return isGoodWbo1 && isGoodWbo2 && isGoodCanPackets && hasReceivedAnalog
+        && allAnalogChannelsReceived;
 }
 
 static void handleCounter(Counter *cnt, bool *isHappy, bool *eventExpected, const char *suffix) {
