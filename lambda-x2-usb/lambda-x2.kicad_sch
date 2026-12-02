@@ -36387,7 +36387,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "be4cfa07-4540-4239-8777-aa2f7f7aee00")
 		(property "Reference" "J11"
 			(at 525.2213 168.3194 0)
