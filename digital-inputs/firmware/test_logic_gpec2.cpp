@@ -29,8 +29,8 @@ BoardConfig makeGpec2BoardConfig() {
 			// (analogInputDividerCoefficient = 1). The GPEC2 input pull network is
 			// not documented, so these ranges assume the usual high-impedance input
 			// on the standard stim pads. UNVERIFIED on the rig: adjust once measured.
-			{ "PPS1", PULLED_DOWN_RANGE(DOWN_10B, UP_10B, 680'000) },   // AN11
-			{ "PPS2", PULLED_DOWN_RANGE(DOWN_11B, UP_11B, 680'000) },   // AN37
+			{ "PPS1", PULLED_DOWN_RANGE(DOWN_10B, UP_10B, 680'000) },
+			{ "PPS2", PULLED_DOWN_RANGE(DOWN_11B, UP_11B, 680'000) },
 			// MAP (AN19) now wired: standard high-impedance pressure input on the
 			// stim 8B pads, same config as the harley/nissan MAP channel.
 			{ "MAP", PULLED_DOWN_RANGE(DOWN_8B, UP_8B, 680'000) }, // AN19
