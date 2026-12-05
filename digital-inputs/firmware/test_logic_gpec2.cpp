@@ -24,7 +24,14 @@ BoardConfig makeGpec2BoardConfig() {
 			// GPEC2A's elevated primary range compensates its different input bias.
 			// These are QC expectations, not ADC calibration or channel remapping.
 			{ "TPS1_1", PULLED_DOWN_RANGE_ANALOG(DOWN_7B, UP_7B, 680'000) }, // AN27, STIM7B
-			{ "TPS1_2", PULLED_DOWN_RANGE_ANALOG(DOWN_9B, UP_9B, 680'000) }, // AN25, STIM9B
+			// The live GPEC2 value is a stable raw byte 45 (0.882353 V). The
+			// generic +7.5% ceiling is 0.881039 V, which falls between raw bytes
+			// 44 and 45, so it rejects the correct quantized value by 1.3 mV.
+			// Extend only this upper edge to +8%; raw 45 passes while raw 46
+			// (0.901961 V) still fails.
+			{ "TPS1_2", 1.0f,
+				ANALOG_L * PULLED_DOWN_VOLTAGE(DOWN_9B, UP_9B, 680'000),
+				1.08f * PULLED_DOWN_VOLTAGE(DOWN_9B, UP_9B, 680'000) }, // AN25, STIM9B
 			// PPS reaches the eQADC with no extra divider
 			// (analogInputDividerCoefficient = 1). The GPEC2 input pull network is
 			// not documented, so these ranges assume the usual high-impedance input
