@@ -30,9 +30,9 @@ BoardConfig makeGpec2aBoardConfig() {
 			// profile: 0.55..0.72 V, covering the observed 0.627..0.647 V.
 			// This is a QC acceptance range, not an ECU ADC calibration change.
 			{ "TPS1_1", 1.0f, 0.55f, 0.72f }, // C2-89, AN6, STIM7B
-			{ "TPS1_2", PULLED_DOWN_RANGE_ANALOG(DOWN_9B, UP_9B, 680'000) },   // C2-90, AN5, 9B=0.8V (live 0.863 V)
-			{ "PPS1", PULLED_DOWN_RANGE_ANALOG(DOWN_10B, UP_10B, 680'000) },   // C1-92, AN37, 10B=0.9V (live 0.922 V)
-			{ "PPS2", PULLED_DOWN_RANGE_ANALOG(DOWN_11B, UP_11B, 680'000) },   // C1-91, AN11, 11B=1.1V (live 1.098 V)
+			{ "TPS1_2", PULLED_DOWN_RANGE_ANALOG(DOWN_9B, UP_9B, 680'000) },
+			{ "PPS1", PULLED_DOWN_RANGE_ANALOG(DOWN_10B, UP_10B, 680'000) },
+			{ "PPS2", PULLED_DOWN_RANGE_ANALOG(DOWN_11B, UP_11B, 680'000) },
 			// MAP C2-45 (map.sensor.hwChannel). Measured-provisional: a stim pad
 			// reads ~0.706 V raw on the 2026-11-26 bench; model/divider TBD.
 			{ "MAP", 1.0f, 0.65f, 0.76f },
