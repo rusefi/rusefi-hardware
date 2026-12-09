@@ -10,7 +10,7 @@
 // and sweep every mux pad to find which stim pad (if any) actually responds.
 // Distinguishes "wired to a different stim pad" (fixable with outputTestLineMap)
 // from "not landed at all" (bench wiring). Prints the responding pad(s).
-static void discoverOutputPad(size_t ecuLineIndex, const char *name);
+static void discoverOutputPad(size_t ecuLineIndex, const char *name, bool isLowSide);
 
 /**
  * ECU outputs
@@ -122,12 +122,15 @@ bool testEcuDigitalOutputs(size_t overallProcessingStepIndex) {
 	        chprintf(chp, "                      ZERO OUTPUTS CONFIGURED\r\n");
 		return false;
     }
-	if (currentBoard->outputTestLineMap != nullptr &&
-	    (currentBoard->outputTestLineMapCount != static_cast<size_t>(numOutputs) ||
-	     (currentBoard->outputTestLowSideCount >= 0 &&
-	      currentBoard->outputTestLowSideCount != lowSideOutputs))) {
+	// A count can be expected even when ECU ordinals already match fixture pads.
+	if ((currentBoard->outputTestLineMap != nullptr &&
+	     currentBoard->outputTestLineMapCount == 0) ||
+	    (currentBoard->outputTestLineMapCount != 0 &&
+	     currentBoard->outputTestLineMapCount != static_cast<size_t>(numOutputs)) ||
+	    (currentBoard->outputTestLowSideCount >= 0 &&
+	     currentBoard->outputTestLowSideCount != lowSideOutputs)) {
 	    setErrorLedAndRedText();
-	    chprintf(chp, "ERROR! Output test-pad map does not match ECU output metadata\r\n");
+	    chprintf(chp, "ERROR! ECU output metadata does not match board QC expectation\r\n");
 	    return false;
 	}
 
@@ -172,7 +175,8 @@ bool testEcuDigitalOutputs(size_t overallProcessingStepIndex) {
 			    );
 			setNormalText();
 			discoverOutputPad(currentIndex,
-			    currentBoard == nullptr ? "" : currentBoard->getOutputName(currentIndex));
+			    currentBoard == nullptr ? "" : currentBoard->getOutputName(currentIndex),
+			    isLowSideOutput);
 			chThdSleepMilliseconds(1000);
 		}
 		isGood = isGood && isThisGood;
@@ -204,10 +208,10 @@ void setScenarioIndex(int pullUpDownPinsBitmap) {
 
 #define DISCOVERY_PAD_COUNT (DIGITAL_INPUT_BANK_SIZE * ADC_GRP_NUM_CHANNELS)
 
-static void discoverOutputPad(size_t ecuLineIndex, const char *name) {
+static void discoverOutputPad(size_t ecuLineIndex, const char *name, bool isLowSide) {
     float lo[DISCOVERY_PAD_COUNT];
     float hi[DISCOVERY_PAD_COUNT];
-    setScenarioIndex(0x0F); // pull-ups on for all banks so an idle pad floats high
+    setScenarioIndex(isLowSide ? 0x0F : 0); // Bias undriven pads opposite the active output.
     for (int drive = 0; drive < 2; drive++) {
         sendCanPinState((uint8_t)ecuLineIndex, drive != 0);
         chThdSleepMilliseconds(80);
