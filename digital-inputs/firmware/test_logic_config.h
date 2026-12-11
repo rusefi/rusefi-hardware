@@ -23,9 +23,10 @@
 // TODO: verify the physical pull-up, fixture load and connector voltage.
 #define E78_IAT_R 2000
 // GPEC2A/GPEC2 CLT and IAT ranges are NOT derived from CLT_VALUE/IAT_VALUE:
-// the stim analog stimulus is an op-amp-buffered voltage source, not a
-// resistive thermistor emulation, so their ranges are calibrated to the
-// measured raw divider voltages directly in test_logic_gpec2a.cpp /
+// STIM B-pad references are fixed resistor-divider voltages, not a
+// resistive thermistor emulation. Their finite output resistance matters
+// under ECU input loading. The ranges use measured raw voltages in
+// test_logic_gpec2a.cpp /
 // test_logic_gpec2.cpp. (The former GPEC2A_CLT_R/IAT_R and GPEC2_CLT_R/IAT_R
 // placeholders were unused after that and are removed.)
 // GPEC2A VBatt sense divider: matches rusefi-gpec2a board_configuration.cpp

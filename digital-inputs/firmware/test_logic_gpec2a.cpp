@@ -9,7 +9,9 @@
  * rusefi-gpec2a firmware/hardware/board_hw_test.cpp
  * Dedicated fixture: thirteen low-side outputs on consecutive STIM1..13.
  * Coils3..6 occupy STIM10..13 after removing the unused harness position.
- * High-side testing is deferred. ECU ordinals directly select STIM pads.
+ * Generator field is ECU output14; its digital STIM pad is unverified.
+ * ECU ordinals directly select STIM pads. Upstream O2 signal inputs use
+ * analog STIM 13B (C2-39) and 14B (C2-41).
  */
 
 
@@ -23,7 +25,7 @@ BoardConfig makeGpec2aBoardConfig() {
 			// TPS and PPS reach the eQADC with no extra divider
 			// (analogInputDividerCoefficient = 1). Pad assignment follows the stim
 			// pinout YAML (source of truth, github.com/rusefi/stim): the B-pads are
-			// fixed op-amp reference voltages -- 7B=0.5V (TPS1), 9B=0.8V (TPS2),
+            // fixed resistor-divider reference voltages -- 7B=0.5V (TPS1), 9B=0.8V (TPS2),
 			// 10B=0.9V (PPS1), 11B=1.1V (PPS2). TPS1_2/PPS1/PPS2 read within ~8% of
 			// their pad (live 0.863/0.922/1.098 V) and pass on the board +/-7.5%
 			// band. TPS1_1 uses the same measured fixture range as the Harley
@@ -38,10 +40,9 @@ BoardConfig makeGpec2aBoardConfig() {
 			{ "MAP", 1.0f, 0.65f, 0.76f },
 			// CLT (C2-12 AN35) and IAT (C2-44, firmware setGpec2aThermistor, not
 			// C2-3) are wired. The CLT_VALUE/IAT_VALUE theoretical math does NOT
-			// apply on this stim rig: the stim analog stimulus is an op-amp-
-			// buffered voltage source (OPA4197 U1, github.com/rusefi/stim) -- a
-			// stiff source, not the resistive thermistor emulation those macros
-			// model -- so no pull-up/stim-load constant brackets the reading
+			// apply on this stim rig: B-pad voltages come from fixed dividers,
+			// not variable resistors emulating thermistors. ECU input loading can
+			// shift those voltages, so the thermistor model does not bracket them
 			// (that is why IAT false-failed at 3250: modeled 1.18 V vs live
 			// 1.06 V). Ranges are calibrated to the measured raw divider voltages
 			// (+/-7.5% ANALOG band), same approach as makeGpec2BoardConfig.
@@ -59,6 +60,14 @@ BoardConfig makeGpec2aBoardConfig() {
 			{ nullptr, 0, 0, 0 }, // TPS2_2
 			{ nullptr, 0, 0, 0 }, // AUXL1
 			{ nullptr, 0, 0, 0 }, // AUXL2
+			{ nullptr, 0, 0, 0 }, // RAW_ANALOG_2 index 4
+			{ nullptr, 0, 0, 0 }, // RAW_ANALOG_2 index 5
+			{ nullptr, 0, 0, 0 }, // RAW_ANALOG_2 index 6
+			{ nullptr, 0, 0, 0 }, // RAW_ANALOG_2 index 7
+			// RAW_LUA_ANALOG_1 index 0/1: raw upstream O2 signal volts.
+			// { "O2_1_UPSTREAM", PULLED_DOWN_RANGE_ANALOG(DOWN_13B, UP_13B, 680'000) }, // C2-39
+			{ nullptr, 0, 0, 0 }, // O2 1/1 ignored; preserve RAW_LUA_ANALOG_1 index 0
+			{ "O2_2_UPSTREAM", PULLED_DOWN_RANGE_ANALOG(DOWN_14B, UP_14B, 680'000) }, // C2-41
 		},
 		.eventExpected = {/*crank*/true, false, /*cam1*/true, /*cam2*/false, /*cam3*/false, /*cam4*/false, /*vss*/false},
 		.buttonExpected = {false, false, false},
@@ -78,10 +87,13 @@ BoardConfig makeGpec2aBoardConfig() {
  "C2-73 Coil 4",
  "C2-74 Coil 5",
  "C2-75 Coil 6",
+ "C2-32 Generator field",
 		},
 		.wboUnitsCount = 0,
 		// Generic ECU metadata offers one DC bridge; wire and qualify it separately.
 		.dcHackValue = 0,
 		.highSideStartingIndex = 0, .wboStartIndex = 0,
+		.outputTestLineMapCount = 14,
+		.outputTestLowSideCount = 13,
 	};
 }
